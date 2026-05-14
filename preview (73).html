@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aulinha de TLS 1.3 Be Safe Academy</title>
+<style>
+:root{
+  --bg:#07070a; --panel:#11131b; --panel2:#181b26; --ink:#fff7e5; --muted:#c4b8a2;
+  --gold:#d9aa45; --gold2:#ffe39c; --darkgold:#7a4f12; --line:rgba(255,227,156,.24);
+  --ok:#75e0a0; --bad:#ff697d; --blue:#9ecbff; --shadow:rgba(0,0,0,.52);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  min-height:100vh; overflow-x:hidden;
+  background:
+    radial-gradient(circle at 18% 0%,rgba(255,227,156,.22),transparent 29%),
+    radial-gradient(circle at 88% 18%,rgba(112,82,24,.35),transparent 31%),
+    linear-gradient(180deg,#06070a,#10121b 48%,#07080c);
+  cursor:none;
+}
+body:before{
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.09; z-index:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+  background-size:46px 46px;
+}
+body:after{
+  content:""; position:fixed; inset:-80px; pointer-events:none; opacity:.38; z-index:0;
+  background: radial-gradient(circle at var(--mx,50%) var(--my,20%), rgba(255,227,156,.14), transparent 18%);
+}
+.lock-cursor{
+  position:fixed; width:34px; height:34px; z-index:9999; pointer-events:none;
+  transform:translate(-50%,-50%); display:grid; place-items:center; font-size:24px;
+  filter:drop-shadow(0 8px 18px rgba(0,0,0,.55)); transition:transform .08s ease;
+}
+.wrap{position:relative; z-index:1; width:min(1180px,calc(100% - 28px)); margin:auto; padding:24px 0 52px}
+.shell{
+  border:1px solid var(--line); border-radius:34px; padding:26px; position:relative; overflow:hidden;
+  background:linear-gradient(145deg,rgba(18,20,29,.96),rgba(8,9,14,.98));
+  box-shadow:0 34px 110px var(--shadow), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.shell:before{
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:.44;
+  background:
+    linear-gradient(120deg, transparent 0%, rgba(255,227,156,.08) 18%, transparent 34%),
+    radial-gradient(circle at 100% 0%,rgba(255,227,156,.13),transparent 25%);
+  animation:shine 8s linear infinite;
+}
+@keyframes shine{0%{background-position:-250px 0,0 0}100%{background-position:900px 0,0 0}}
+.kicker{letter-spacing:.17em;text-transform:uppercase;color:var(--gold2);font-size:.78rem;font-weight:950;position:relative}
+h1{font-size:clamp(2rem,5vw,4.2rem);line-height:.98;margin:10px 0 14px;max-width:900px;position:relative}
+h1 .lock{display:inline-block; animation:float 2.8s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+h2{font-size:clamp(1.35rem,3vw,2.2rem);margin:0 0 10px}
+h3{margin:0 0 8px}
+p{color:var(--muted);line-height:1.72}
+b,strong{color:#fff3c9}
+code{background:#080a10;border:1px solid rgba(255,255,255,.08);padding:2px 6px;border-radius:7px;color:#dfffe9}
+button{
+  border:0;cursor:pointer;border-radius:17px;padding:12px 16px;font-weight:900;
+  color:#171008;background:linear-gradient(135deg,var(--gold2),#b87b22);
+  box-shadow:0 12px 28px rgba(215,170,69,.18);
+  transition:transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+button:hover{transform:translateY(-2px);filter:saturate(1.08);box-shadow:0 16px 34px rgba(215,170,69,.23)}
+button:active{transform:translateY(1px) scale(.99)}
+button.secondary{background:#202430;color:var(--ink);border:1px solid rgba(255,255,255,.09);box-shadow:none}
+button.ghost{background:transparent;color:var(--gold2);border:1px solid var(--line);box-shadow:none}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+input{
+  width:100%;padding:14px 15px;border-radius:16px;border:1px solid rgba(255,255,255,.12);
+  background:#090b11;color:var(--ink);outline:none;
+}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(217,170,69,.12)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1.05fr .95fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.card{
+  border:1px solid rgba(255,255,255,.08); background:rgba(18,20,28,.86);
+  border-radius:26px; padding:18px; box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  position:relative; overflow:hidden; animation:rise .35s ease both;
+}
+.card:before{content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(135deg,rgba(255,227,156,.06),transparent 30%)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.card.warm{background:rgba(215,170,69,.06);border-color:var(--line)}
+.badge{display:inline-flex;align-items:center;gap:8px;color:var(--gold2);background:rgba(215,170,69,.10);border:1px solid var(--line);padding:8px 11px;border-radius:999px;font-size:.88rem}
+.nav{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0;position:relative}
+.nav button{font-size:.88rem;padding:9px 11px}
+.nav button.active{background:linear-gradient(135deg,var(--gold2),#b87b22);color:#171008}
+.nav button:not(.active){background:#171a23;color:var(--muted);box-shadow:none;border:1px solid rgba(255,255,255,.08)}
+.screen{display:none;margin-top:18px;position:relative}
+.screen.active{display:block}
+.soundbar{position:absolute;right:24px;top:22px;z-index:3;display:flex;gap:8px;align-items:center}
+.lesson{display:grid;grid-template-columns:240px 1fr;gap:16px}
+.lesson-menu{position:sticky;top:14px;align-self:start}
+.lesson-menu a{display:block;color:var(--muted);text-decoration:none;padding:10px 12px;border-radius:14px;border:1px solid transparent}
+.lesson-menu a:hover{border-color:var(--line);color:var(--gold2);background:rgba(215,170,69,.06)}
+.callout{border-left:4px solid var(--gold);padding:12px 14px;background:rgba(215,170,69,.08);border-radius:14px;margin:14px 0;color:var(--muted)}
+.lockwall{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:14px 0;opacity:.78}
+.lockwall span{display:grid;place-items:center;min-height:34px;border-radius:12px;background:rgba(255,227,156,.06);border:1px solid rgba(255,227,156,.12);animation:blink 3s ease-in-out infinite}
+.lockwall span:nth-child(2n){animation-delay:.4s} .lockwall span:nth-child(3n){animation-delay:.9s}
+@keyframes blink{0%,100%{opacity:.45;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+.flow{
+  min-height:378px;border-radius:28px;overflow:hidden;position:relative;padding:18px;
+  border:1px solid rgba(255,224,154,.18);
+  background:radial-gradient(circle at 50% 38%,rgba(215,170,69,.14),transparent 28%),linear-gradient(145deg,#0c0f16,#151823);
+}
+.actor{position:absolute;width:180px;max-width:42%;border-radius:22px;padding:14px;text-align:center;border:1px solid rgba(255,255,255,.09);background:#11141d}
+.actor.client{left:18px;top:34px}.actor.server{right:18px;top:34px}.actor .icon{font-size:2rem}
+.packet{position:absolute;left:19%;right:19%;top:148px;display:flex;justify-content:center;align-items:center}
+.packet span{padding:12px 14px;border-radius:999px;color:#171008;font-weight:950;background:linear-gradient(135deg,var(--gold2),#b97c24);box-shadow:0 0 40px rgba(215,170,69,.18);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.vault{position:absolute;left:50%;transform:translateX(-50%);bottom:28px;width:min(430px,88%);border-radius:28px;padding:16px;text-align:center;background:rgba(0,0,0,.26);border:1px solid var(--line)}
+.vault:before{content:"🔒";position:absolute;left:14px;top:10px;opacity:.22;font-size:46px}
+.progress{height:9px;border-radius:99px;background:#080a10;overflow:hidden;margin-top:10px}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#82601e,var(--gold2));transition:.35s}
+.term-wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
+.terminal{background:#05070b;border:1px solid rgba(114,227,155,.22);border-radius:24px;overflow:hidden;box-shadow:0 25px 70px rgba(0,0,0,.42)}
+.termbar{display:flex;align-items:center;gap:8px;padding:10px 13px;background:#0d1118;border-bottom:1px solid rgba(255,255,255,.06)}
+.dot{width:10px;height:10px;border-radius:50%;background:#ff6b7d}.dot:nth-child(2){background:#ffd36a}.dot:nth-child(3){background:#72e39b}
+.termout{height:345px;overflow:auto;padding:14px;color:#d8ffe6;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.termline{white-space:pre-wrap;margin-bottom:6px}.dim{color:#8dae99}.gold{color:#ffe09a}.bad{color:#ff8c98}.blue{color:#9ccaff}
+.termcmd{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(255,255,255,.06);background:#080b11}.termcmd span{color:#72e39b;font-family:ui-monospace,monospace;padding-top:12px}.termcmd input{font-family:ui-monospace,monospace;border-radius:12px;padding:12px}
+.evidence{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{border:1px solid rgba(255,255,255,.08);background:#11141d;color:var(--muted);border-radius:999px;padding:7px 10px;font-size:.82rem}.chip.ok{color:#06100a;background:rgba(114,227,155,.9);font-weight:850}
+.quiz-item{border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);border-radius:22px;padding:16px;margin-bottom:14px}.locked{opacity:.56}.options{display:grid;gap:10px;margin-top:10px}.option{text-align:left;background:#11141d;color:var(--ink);border:1px solid rgba(255,255,255,.08);box-shadow:none;border-radius:15px;padding:13px;font-weight:650}.option.selected{border-color:var(--gold2);background:rgba(215,170,69,.12)}
+.feedback{margin-top:10px;color:var(--muted);font-size:.94rem}
+.cert{width:100%;max-width:920px;margin:14px auto 0;padding:44px;background:radial-gradient(circle at 50% 0%,rgba(215,170,69,.22),transparent 32%),linear-gradient(145deg,#fff9e8,#f3e1b3);color:#21180c;border-radius:32px;border:10px solid #d7aa4d;box-shadow:0 35px 90px rgba(0,0,0,.42);text-align:center}.cert h2{font-size:clamp(2rem,5vw,4rem);color:#8b5b0d;margin:8px 0}.cert p{color:#332514}.cert #certName{color:#2b1805 !important;opacity:1 !important;visibility:visible !important}.cert ul{text-align:left;max-width:690px;margin:16px auto;line-height:1.8}.seal{width:92px;height:92px;margin:auto;border-radius:50%;background:radial-gradient(circle,#fff1af,#d8a538 55%,#8a5b0d);display:grid;place-items:center;font-size:2.4rem;box-shadow:0 10px 35px rgba(139,91,13,.25);animation:seal 2.8s ease-in-out infinite}
+@keyframes seal{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) scale(1.03)}}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#11141d;border:1px solid var(--line);color:var(--ink);padding:12px 14px;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:none;z-index:20}
+.modeflag{position:fixed;right:14px;bottom:14px;z-index:10;font-size:.75rem;color:var(--muted);border:1px solid var(--line);padding:7px 9px;border-radius:999px;background:rgba(17,19,27,.86)}
+@media(max-width:900px){
+  body{cursor:auto}
+  .lock-cursor{display:none}
+  .g2,.g3,.term-wrap,.lesson{grid-template-columns:1fr}.lesson-menu{position:relative;top:auto}
+  .shell{padding:18px;border-radius:24px}
+  .soundbar{position:relative;right:auto;top:auto;margin:10px 0}
+  .actor{position:relative;left:auto!important;right:auto!important;top:auto!important;width:100%;max-width:100%;margin-bottom:10px}
+  .packet{position:relative;left:auto;right:auto;top:auto;margin:10px 0}
+  .vault{position:relative;left:auto;bottom:auto;transform:none;width:100%;margin-top:10px}
+  .flow{min-height:auto}.termout{height:310px}.cert{padding:24px;border-width:7px}
+  .lockwall{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="lock-cursor" id="cursor">🔐</div>
+<div class="modeflag">BLOQUEADO</div>
+<div class="wrap">
+<section class="shell">
+<div class="soundbar">
+  <button class="ghost" id="muteBtn">🔊 Som</button>
+</div>
+<div class="kicker">Be Safe Academy</div>
+<h1><span class="lock">🔐</span> Aulinha de TLS 1.3</h1>
+<p>Uma experiência imersiva sobre o protocolo que coloca o cadeado no navegador, protege APIs e evita que credenciais passem pela rede como bilhete escrito em guardanapo.</p>
+<div class="lockwall" aria-hidden="true"><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span></div>
+
+<div class="nav" id="nav">
+  <button class="active" data-screen="brief">1. Briefing</button>
+  <button data-screen="lesson">2. Aula guiada</button>
+  <button data-screen="flow">3. Cofre interativo</button>
+  <button data-screen="cli">4. CLI</button>
+  <button data-screen="quiz">5. Desafio</button>
+  <button data-screen="cert">6. Certificado</button>
+</div>
+
+<section class="screen active" id="brief">
+<div class="grid g2">
+  <div class="card warm">
+    <span class="badge">🔐 Caso: o cadeado invisível</span>
+    <h2>O que você vai investigar?</h2>
+    <p>Quando alguém acessa um site com HTTPS, usa um aplicativo bancário, chama uma API corporativa ou abre um sistema SaaS, existe uma negociação acontecendo antes dos dados importantes trafegarem.</p>
+    <p>Essa negociação é o TLS. Ele combina autenticação do servidor, troca de chaves e criptografia para proteger os dados em trânsito.</p>
+    <div class="callout"><b>Em português bem humano:</b> TLS tenta garantir que você está falando com o servidor certo e que ninguém no caminho consegue ler ou alterar a conversa com facilidade.</div>
+  </div>
+  <div class="card">
+    <h3>Nome para certificado</h3>
+    <p>O certificado só libera com pelo menos 70% no desafio.</p>
+    <input id="studentName" placeholder="Digite o nome da pessoa">
+    <div class="actions">
+      <button id="startBtn">Registrar briefing</button>
+      <button class="secondary" id="demoBtn">Nome de teste</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="screen" id="lesson">
+<div class="lesson">
+  <div class="card lesson-menu">
+    <a href="#l1">Onde usa?</a><a href="#l2">Qual problema resolve?</a><a href="#l3">O que é certificado?</a><a href="#l4">O que é handshake?</a><a href="#l5">O que mudou no TLS 1.3?</a><a href="#l6">O que TLS não resolve?</a>
+  </div>
+  <div class="grid">
+    <div class="card" id="l1"><h2>Onde TLS aparece?</h2><p>TLS aparece principalmente quando você vê HTTPS no navegador, mas ele não mora só ali. Ele também protege APIs REST, integrações entre sistemas, aplicativos mobile, autenticação em portais, conexões com serviços SaaS e várias comunicações máquina a máquina.</p><p>Em cibersegurança, TLS entra em análise de tráfego, hardening de servidor web, resposta a incidente, validação de certificado, inspeção controlada, proteção de credenciais e investigação de downgrade.</p></div>
+    <div class="card" id="l2"><h2>Qual problema o TLS resolve?</h2><p>Sem proteção, uma comunicação pode ser lida, alterada ou falsificada no caminho. Isso é péssimo para login, token, cookie de sessão, dados pessoais, transações financeiras e chamadas de API.</p><p>O TLS cria um canal criptografado entre cliente e servidor. Mesmo que alguém capture pacotes no meio da rede, o conteúdo útil deve ficar protegido.</p><div class="callout">Ele protege <b>dados em trânsito</b>. Não protege automaticamente banco de dados vazando, senha fraca ou usuário clicando em qualquer coisa com glitter.</div></div>
+    <div class="card" id="l3"><h2>O que é certificado digital?</h2><p>O certificado é uma forma de o servidor apresentar sua identidade. Ele contém informações como nome do domínio, entidade emissora, validade e chaves públicas associadas.</p><p>O navegador ou cliente verifica se o certificado faz sentido: se foi emitido por uma autoridade confiável, se está dentro da validade e se o domínio acessado bate com o nome do certificado.</p></div>
+    <div class="card" id="l4"><h2>O que é handshake?</h2><p>Handshake é a conversa inicial. Cliente e servidor combinam versão do protocolo, parâmetros criptográficos, validam identidade e derivam chaves para proteger o restante da comunicação.</p><p>No TLS 1.3, essa negociação ficou mais enxuta e segura. Primeiro vem a negociação. Depois vem o tráfego da aplicação criptografado.</p></div>
+    <div class="card" id="l5"><h2>O que mudou no TLS 1.3?</h2><p>O TLS 1.3 removeu algoritmos antigos e perigosos, simplificou o handshake e priorizou conjuntos criptográficos modernos. Isso reduz superfície de ataque e melhora desempenho.</p><p>Na prática, ele evita muita herança problemática de versões antigas, como escolhas criptográficas frágeis que deveriam ter se aposentado antes de muita planilha em produção.</p></div>
+    <div class="card" id="l6"><h2>O que TLS não resolve?</h2><p>TLS não prova que uma empresa é honesta, que a página não é phishing ou que o backend é seguro. Um site malicioso também pode ter HTTPS.</p><p>Por isso, TLS é uma peça de segurança, não a segurança inteira. Ele precisa caminhar com autenticação forte, validação de domínio, gestão de certificados, hardening, WAF quando aplicável, monitoramento e educação do usuário.</p><div class="actions"><button id="goFlow">Ver cofre interativo</button></div></div>
+  </div>
+</div>
+</section>
+
+<section class="screen" id="flow">
+<div class="grid g2">
+  <div class="card">
+    <h2>Cofre interativo do TLS 1.3</h2>
+    <p id="flowText">Avance para ver a negociação segura acontecendo.</p>
+    <div class="callout" id="flowExplain">O cliente começa dizendo quais versões e parâmetros suporta.</div>
+    <div class="actions"><button class="secondary" id="prevFlow">Voltar</button><button id="nextFlow">Avançar etapa</button><button class="ghost" id="toCli">Abrir CLI</button></div>
+  </div>
+  <div class="flow">
+    <div class="actor client"><div class="icon">💻</div><b>Cliente</b><br><small>Navegador/app</small></div>
+    <div class="actor server"><div class="icon">🏛️</div><b>Servidor</b><br><small>Site/API</small></div>
+    <div class="packet"><span id="packetLabel">ClientHello</span></div>
+    <div class="vault"><b id="vaultTitle">Negociação iniciada</b><p id="vaultDesc" style="margin:6px 0 0">O canal seguro ainda está sendo montado.</p><div class="progress"><div id="flowProgress"></div></div></div>
+  </div>
+</div>
+</section>
+
+<section class="screen" id="cli">
+<div class="term-wrap">
+  <div class="terminal"><div class="termbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><b style="margin-left:8px">tls-vault-cli</b></div><div class="termout" id="termout"></div><div class="termcmd"><span>vault&gt;</span><input id="cmd" autocomplete="off" placeholder="digite help e pressione Enter"></div></div>
+  <div class="card"><h2>Investigue antes de responder</h2><p>Algumas perguntas exigem evidências coletadas na CLI. Execute comandos para liberar essas questões.</p><div class="evidence" id="evidenceBox"></div><div class="card warm" style="margin-top:14px"><h3>Comandos</h3><p><code>help</code></p><p><code>tls.scan besafe.academy</code></p><p><code>show cert</code></p><p><code>show handshake</code></p><p><code>show cipher</code></p><p><code>openssl s_client -connect besafe.academy:443 -tls1_3</code></p><p><code>risk downgrade</code></p></div><div class="actions"><button id="goQuiz">Ir para o desafio</button><button class="secondary" id="resetCli">Limpar terminal</button></div></div>
+</div>
+</section>
+
+<section class="screen" id="quiz">
+<div class="card"><h2>Desafio prático</h2><p>As alternativas são embaralhadas a cada tentativa. Algumas perguntas só liberam após evidência da CLI.</p><div id="quizList"></div><div class="actions"><button id="finishBtn">Finalizar desafio</button><button class="secondary" id="redoBtn">Refazer questões</button></div></div>
+</section>
+
+<section class="screen" id="cert">
+<div class="card"><h2 id="resultTitle">Resultado</h2><p id="resultText">Finalize o desafio para liberar o certificado.</p><div class="actions"><button id="downloadCert" disabled>Download certificado PNG</button><button class="secondary" id="restartAll">Refazer aula</button></div></div>
+<div class="cert" id="certificate"><div class="seal">🔐</div><h2>Certificado</h2><h3>Aulinha de TLS 1.3 Be Safe Academy</h3><p>Certificamos que <b id="certName" style="color:#2b1805;font-size:1.35rem;background:rgba(255,255,255,.35);padding:4px 10px;border-radius:10px;display:inline-block">Participante</b> concluiu a experiência imersiva sobre fundamentos de TLS 1.3.</p><p><b>Aproveitamento:</b> <span id="certScore">0%</span></p><h3>Competências aprendidas</h3><ul><li>Identificar onde TLS é usado em ambientes reais.</li><li>Explicar por que HTTPS protege dados em trânsito.</li><li>Entender o papel de certificados digitais.</li><li>Reconhecer as etapas do handshake TLS 1.3.</li><li>Interpretar evidências básicas de uma negociação TLS.</li><li>Diferenciar proteção criptográfica de confiança no conteúdo.</li><li>Reconhecer riscos de downgrade e configurações legadas.</li></ul><p style="margin-top:22px">Mariana BS - Instrutora</p></div>
+</section>
+</section>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const UNLOCKED_TEST_MODE=false;
+const BANK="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";
+const SALT="BS_TLS13_AULINHA_2026_LOCK";
+const state={name:"",flow:0,evidence:{scan:false,cert:false,handshake:false,cipher:false,openssl:false,downgrade:false},answers:{},score:0,muted:false,ctx:null};
+function xdec(payload){const bin=atob(payload);let out=[];for(let i=0;i<bin.length;i++)out.push(bin.charCodeAt(i)^SALT.charCodeAt(i%SALT.length));return new TextDecoder().decode(new Uint8Array(out));}
+function beep(type="click"){ if(state.muted) return; try{ const AC=window.AudioContext||window.webkitAudioContext; state.ctx=state.ctx||new AC(); const o=state.ctx.createOscillator(); const g=state.ctx.createGain(); o.connect(g); g.connect(state.ctx.destination); o.type=type==="ok"?"triangle":type==="bad"?"sawtooth":"sine"; o.frequency.value=type==="ok"?660:type==="bad"?160:420; g.gain.value=.035; o.start(); g.gain.exponentialRampToValueAtTime(.0001,state.ctx.currentTime+(type==="bad"?.25:.09)); o.stop(state.ctx.currentTime+(type==="bad"?.26:.10)); }catch(e){} }
+document.addEventListener("click",e=>{ if(e.target.closest("button,a")) beep("click"); });
+document.addEventListener("mousemove",e=>{document.body.style.setProperty("--mx",e.clientX+"px");document.body.style.setProperty("--my",e.clientY+"px");const c=$("#cursor"); if(c){c.style.left=e.clientX+"px";c.style.top=e.clientY+"px";}});
+const flow=[
+ {p:"ClientHello",t:"O cliente começa.",d:"Ele informa suporte a TLS 1.3 e envia parâmetros iniciais.",e:"Pense nisso como: eu quero falar seguro e estas são minhas opções.",w:18},
+ {p:"ServerHello",t:"O servidor escolhe.",d:"Ele responde com a versão e os parâmetros escolhidos.",e:"Aqui a conversa deixa de ser chute e passa a ter acordo.",w:36},
+ {p:"Certificate",t:"O servidor apresenta identidade.",d:"O certificado ajuda o cliente a validar com quem está falando.",e:"Sem isso, qualquer impostor com terno e crachá falso poderia se vender como servidor legítimo.",w:58},
+ {p:"Key Schedule",t:"As chaves são derivadas.",d:"Cliente e servidor calculam segredos temporários para criptografar o tráfego.",e:"O segredo não precisa atravessar a rede como senha grudada em post-it.",w:78},
+ {p:"Application Data",t:"O cofre fechou.",d:"O tráfego da aplicação passa criptografado.",e:"Agora login, token, cookie e conteúdo útil trafegam protegidos.",w:100}
+];
+let questions=[];
+function toast(msg){const t=$("#toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2600)}
+function show(id){ $$(".screen").forEach(s=>s.classList.remove("active")); $("#"+id).classList.add("active"); $$("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.screen===id)); window.scrollTo({top:0,behavior:"smooth"}); }
+function updateFlow(){const f=flow[state.flow];$("#packetLabel").textContent=f.p;$("#vaultTitle").textContent=f.t;$("#vaultDesc").textContent=f.d;$("#flowProgress").style.width=f.w+"%";$("#flowText").textContent=f.t+" "+f.d;$("#flowExplain").innerHTML="<b>Explicação:</b> "+f.e;}
+function line(t,c=""){const d=document.createElement("div");d.className="termline "+c;d.textContent=t;$("#termout").appendChild(d);$("#termout").scrollTop=$("#termout").scrollHeight}
+function welcome(){$("#termout").innerHTML="";line("Be Safe TLS Vault CLI v1.3","gold");line("Digite help para investigar o servidor besafe.academy.","dim")}
+function evidence(){const labels={scan:"scan TLS",cert:"certificado",handshake:"handshake",cipher:"cipher",openssl:"openssl",downgrade:"downgrade"};$("#evidenceBox").innerHTML="";Object.keys(labels).forEach(k=>{const s=document.createElement("span");s.className="chip "+(state.evidence[k]?"ok":"");s.textContent=(state.evidence[k]?"✓ ":"○ ")+labels[k];$("#evidenceBox").appendChild(s)})}
+function run(raw){const cmd=raw.trim();if(!cmd)return;line("vault> "+cmd,"blue");const c=cmd.toLowerCase();
+ if(c==="help"){["tls.scan besafe.academy","show cert","show handshake","show cipher","openssl s_client -connect besafe.academy:443 -tls1_3","risk downgrade"].forEach(x=>line(x));}
+ else if(c==="tls.scan besafe.academy"){state.evidence.scan=true;line("Host: besafe.academy:443");line("TLS 1.3 habilitado | TLS 1.0/1.1 bloqueados | HSTS presente","gold");beep("ok");}
+ else if(c==="show cert"){state.evidence.cert=true;line("Subject: CN=besafe.academy");line("Issuer: Be Safe Academy Lab CA");line("SAN: DNS:besafe.academy, DNS:www.besafe.academy","gold");beep("ok");}
+ else if(c==="show handshake"){state.evidence.handshake=true;line("ClientHello -> ServerHello -> Certificate -> Finished -> Application Data","gold");line("Resumo: primeiro negocia, depois protege o tráfego da aplicação.");beep("ok");}
+ else if(c==="show cipher"){state.evidence.cipher=true;line("Cipher suite: TLS_AES_128_GCM_SHA256");line("Key exchange: X25519 ephemeral | Propriedades: AEAD + forward secrecy","gold");beep("ok");}
+ else if(c==="openssl s_client -connect besafe.academy:443 -tls1_3"){state.evidence.openssl=true;line("Protocol: TLSv1.3");line("Cipher: TLS_AES_128_GCM_SHA256");line("Verify return code: 0 (ok)","gold");beep("ok");}
+ else if(c==="risk downgrade"){state.evidence.downgrade=true;line("Downgrade check: servidor não aceita fallback legado no cenário.","gold");line("Risco: atacante tentar forçar versão fraca quando ambiente permite legado.","bad");beep("bad");}
+ else {line("Comando não reconhecido. Use help. A CLI é investigativa, não mãe Diná.","bad");beep("bad");}
+ evidence();
+}
+function shuffle(a){return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1])}
+function renderQuiz(){state.answers={};const list=$("#quizList");list.innerHTML="";questions=JSON.parse(xdec(BANK)); if(UNLOCKED_TEST_MODE){Object.keys(state.evidence).forEach(k=>state.evidence[k]=true); evidence();}
+ questions.forEach((q,i)=>{const locked=q.need&&!state.evidence[q.need];const item=document.createElement("div");item.className="quiz-item "+(locked?"locked":"");item.dataset.qid=q.id;item.innerHTML=`<h3>${i+1}. ${q.q}</h3>${locked?`<p class="feedback">🔒 Execute na CLI a evidência: <b>${q.need}</b></p>`:""}`;const opts=document.createElement("div");opts.className="options";shuffle(q.a).forEach(o=>{const b=document.createElement("button");b.className="option";b.textContent=o[0];b.disabled=locked;b.onclick=()=>{item.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");state.answers[q.id]=o[1];};opts.appendChild(b)});item.appendChild(opts);list.appendChild(item);});}
+function finish(){if(UNLOCKED_TEST_MODE){questions.forEach(q=>state.answers[q.id]=true);} let ok=0; questions.forEach(q=>{if(state.answers[q.id]===true)ok++});const pct=Math.round(ok/questions.length*100);state.score=pct;const n=($("#studentName").value||"").trim();state.name=n||state.name||"Participante";$("#certName").textContent=state.name;$("#certScore").textContent=pct+"%";$("#resultTitle").textContent=pct>=70?"Aprovado. O cadeado abriu.":"Quase. O cofre ainda não abriu.";$("#resultText").textContent=pct>=70?`Você fez ${pct}%. Certificado PNG liberado.`:`Você fez ${pct}%. Volte na aula/CLI e refaça para liberar o certificado.`;$("#downloadCert").disabled=pct<70;beep(pct>=70?"ok":"bad");show("cert");}
+document.addEventListener("DOMContentLoaded",()=>{updateFlow();welcome();evidence();renderQuiz();
+ $("#muteBtn").onclick=()=>{state.muted=!state.muted;$("#muteBtn").textContent=state.muted?"🔇 Mudo":"🔊 Som";};
+ $$("#nav button").forEach(b=>b.onclick=()=>{if(b.dataset.screen==="quiz")renderQuiz(); if(b.dataset.screen==="cert"){const n=($("#studentName").value||"").trim(); state.name=n||state.name||"Participante"; $("#certName").textContent=state.name;} show(b.dataset.screen);});
+ $("#startBtn").onclick=()=>{const n=$("#studentName").value.trim();if(!n){toast("Digite o nome primeiro, meu amor. Certificado sem nome é só um papel com autoestima.");beep("bad");return}state.name=n;show("lesson");};
+ $("#demoBtn").onclick=()=>{$("#studentName").value="Aluno de Teste";};
+ $("#goFlow").onclick=()=>show("flow");$("#nextFlow").onclick=()=>{state.flow=Math.min(flow.length-1,state.flow+1);updateFlow();beep("ok")};$("#prevFlow").onclick=()=>{state.flow=Math.max(0,state.flow-1);updateFlow();};
+ $("#toCli").onclick=()=>show("cli");$("#cmd").addEventListener("keydown",e=>{if(e.key==="Enter"){run(e.target.value);e.target.value=""}});$("#resetCli").onclick=welcome;
+ $("#goQuiz").onclick=()=>{renderQuiz();show("quiz")};$("#redoBtn").onclick=renderQuiz;$("#finishBtn").onclick=finish;$("#restartAll").onclick=()=>location.reload();
+ $("#downloadCert").onclick=()=>{const n=($("#studentName").value||"").trim();state.name=n||state.name||"Participante";$("#certName").textContent=state.name;html2canvas($("#certificate"),{scale:2,backgroundColor:null}).then(canvas=>{const a=document.createElement("a");a.download="certificado_aulinha_tls13_be_safe_academy.png";a.href=canvas.toDataURL("image/png");a.click();});};
+});
+</script>
+</body>
+</html>
